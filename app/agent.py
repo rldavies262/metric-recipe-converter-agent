@@ -17,9 +17,13 @@ import os
 import google.auth
 
 from google.adk.agents import Agent
+from google.adk.agents.callback_context import CallbackContext
 from google.adk.apps import App
+from google.adk.apps.app import EventsCompactionConfig
+from google.adk.apps.llm_event_summarizer import LlmEventSummarizer
 from google.adk.models import Gemini
 from google.adk.tools import google_search, AgentTool
+from google.adk.tools.preload_memory_tool import PreloadMemoryTool
 from google.genai import types
 
 from app.tools import fetch_recipe_webpage
@@ -43,6 +47,13 @@ Return a clear response with the conversion factor or the converted weight in gr
     tools=[google_search],
     description="A specialist agent that can search the web to find how many grams are in a specific unit of an ingredient.",
 )
+
+
+async def generate_memories_callback(callback_context: CallbackContext) -> None:
+    """Asynchronously adds the current session's events to the Memory Bank."""
+    await callback_context.add_session_to_memory()
+    return None
+
 
 # Define the root agent that coordinates the web fetching, parsing, and conversion
 root_agent = Agent(
@@ -68,10 +79,21 @@ Constraints & Formatting Rules:
 - Maintain the association between the original measurement/ingredient and the converted weight in grams so the user can easily see both (e.g., "- 226g unsalted butter (from 1 cup)").
 - If an ingredient is repeated multiple times across the recipe, convert the measurements for each instance of that ingredient separately. Do not combine or consolidate them.
 - Be precise and accurate with conversions. Do not make up random weights.""",
-    tools=[fetch_recipe_webpage, AgentTool(conversion_agent)],
+    tools=[fetch_recipe_webpage, AgentTool(conversion_agent), PreloadMemoryTool()],
+    after_agent_callback=generate_memories_callback,
 )
 
 app = App(
     root_agent=root_agent,
     name="app",
+    events_compaction_config=EventsCompactionConfig(
+        compaction_interval=20,  # summarize every 20 events
+        overlap_size=3,  # include last 3 events in next window for continuity
+        summarizer=LlmEventSummarizer(
+            llm=Gemini(
+                model="gemini-3.5-flash",
+                retry_options=types.HttpRetryOptions(attempts=3),
+            )
+        ),
+    ),
 )

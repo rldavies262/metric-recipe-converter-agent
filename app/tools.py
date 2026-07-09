@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+
 def fetch_recipe_webpage(url: str) -> dict:
     """Fetches the webpage content at the specified URL and returns the title and main text content.
 
@@ -22,8 +23,9 @@ def fetch_recipe_webpage(url: str) -> dict:
         A dictionary containing the 'title' and 'text_content' of the webpage,
         or an 'error' key if the fetch failed.
     """
-    import urllib.request
     import ssl
+    import urllib.request
+
     from bs4 import BeautifulSoup
 
     # Setup SSL context that ignores certificate issues (helps with local or self-signed certs)
@@ -40,11 +42,11 @@ def fetch_recipe_webpage(url: str) -> dict:
         with urllib.request.urlopen(req, context=ctx, timeout=15) as response:
             html = response.read()
     except Exception as e:
-        return {"error": f"Failed to fetch the URL: {str(e)}"}
+        return {"error": f"Failed to fetch the URL: {e!s}"}
 
     try:
         soup = BeautifulSoup(html, "html.parser")
-        
+
         # Get title
         title = soup.title.string.strip() if soup.title else ""
 
@@ -54,7 +56,7 @@ def fetch_recipe_webpage(url: str) -> dict:
 
         # Get text
         text = soup.get_text(separator="\n")
-        
+
         # Clean up whitespace
         lines = (line.strip() for line in text.splitlines())
         chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
@@ -65,4 +67,4 @@ def fetch_recipe_webpage(url: str) -> dict:
             "text_content": text_content[:50000],  # Truncate to avoid context limit
         }
     except Exception as e:
-        return {"error": f"Failed to parse the webpage content: {str(e)}"}
+        return {"error": f"Failed to parse the webpage content: {e!s}"}
