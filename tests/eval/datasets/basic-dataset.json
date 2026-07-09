@@ -1,0 +1,18 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "giant_chocolate_chip_cookies",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Convert this recipe to grams: https://sallysbakingaddiction.com/giant-chocolate-chip-cookies/"}]
+      }
+    },
+    {
+      "eval_case_id": "easy_pancake_recipe",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Convert this recipe to grams: https://sallysbakingaddiction.com/quick-easy-pancake-recipe/"}]
+      }
+    }
+  ]
+}

@@ -1,0 +1,949 @@
+{
+  "eval_case_results": [
+    {
+      "eval_case_index": 0,
+      "response_candidate_results": [
+        {
+          "response_index": 0,
+          "metric_results": {
+            "custom_response_quality": {
+              "metric_name": "custom_response_quality",
+              "score": 5.0,
+              "explanation": "The agent provided an excellent response. It successfully fetched the recipe from the provided URL, accurately extracted all ingredients and their original measurements, and converted them to grams. The agent correctly identified ingredients that already had gram equivalents in the source and retained them. For ingredients requiring conversion (cornstarch, baking soda, salt), it appropriately used the `conversion_agent` tool. For ingredients like eggs and vanilla extract, where a specific gram measurement might not be in the original text or require common baking knowledge, it applied accurate internal conversions (e.g., 50g for a large egg, 18g for an egg yolk, 10g for 2 teaspoons of vanilla extract). The formatting is clear, presenting the converted weight followed by the original measurement, making it easy to read and verify. The recipe title is correctly identified and placed. The response fully adheres to all specified constraints.",
+              "rubric_verdicts": null,
+              "raw_output": null,
+              "error_message": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "eval_case_index": 1,
+      "response_candidate_results": [
+        {
+          "response_index": 0,
+          "metric_results": {
+            "custom_response_quality": {
+              "metric_name": "custom_response_quality",
+              "score": 5.0,
+              "explanation": "The agent provided an excellent response that fully addresses the user's prompt. Despite an initial HTTP 404 error when trying to fetch the recipe webpage directly, the agent demonstrated robust error handling and intelligently leveraged its `conversion_agent` tool to first retrieve the recipe details and then to convert any remaining unconverted measurements.\n\nHere's a breakdown of the strengths:\n1.  **Robust Error Handling:** The agent successfully recovered from the `fetch_recipe_webpage` failure by using `conversion_agent` to search for the recipe details.\n2.  **Accurate Conversions:** All ingredient measurements were accurately converted to grams. For ingredients where the original source provided gram equivalents (flour, sugar, butter, buttermilk), those were used. For the remaining ingredients (baking powder, baking soda, salt, vanilla extract), the `conversion_agent` was correctly invoked again to get precise gram weights.\n3.  **Intelligent Inference for Eggs:** For '2 large eggs', which didn't have an immediate gram equivalent from the tools, the agent used its internal knowledge to estimate `114g` (approx. 57g each) and even provided a helpful note about the shell-free weight, demonstrating thoroughness and practical knowledge.\n4.  **Clear Formatting:** The output is well-structured in Markdown, maintaining the original recipe title and ingredient sections (Dry/Wet Ingredients). Each converted ingredient clearly shows its original measurement, fulfilling the prompt's implied requirements.\n5.  **Precision:** The gram weights provided are precise, often to one decimal place, which is appropriate for baking recipes.\n\nOverall, the agent exhibited excellent problem-solving, tool orchestration, and adherence to formatting requirements, resulting in a comprehensive and highly accurate response.",
+              "rubric_verdicts": null,
+              "raw_output": null,
+              "error_message": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "summary_metrics": [
+    {
+      "metric_name": "custom_response_quality",
+      "num_cases_total": 2,
+      "num_cases_valid": 2,
+      "num_cases_error": 0,
+      "mean_score": 5.0,
+      "stdev_score": 0.0,
+      "pass_rate": null
+    }
+  ],
+  "win_rates": null,
+  "evaluation_dataset": [
+    {
+      "bigquery_source": null,
+      "gcs_source": null,
+      "eval_cases": [
+        {
+          "prompt": {
+            "parts": [
+              {
+                "media_resolution": null,
+                "code_execution_result": null,
+                "executable_code": null,
+                "file_data": null,
+                "function_call": null,
+                "function_response": null,
+                "inline_data": null,
+                "text": "Convert this recipe to grams: https://sallysbakingaddiction.com/giant-chocolate-chip-cookies/",
+                "thought": null,
+                "thought_signature": null,
+                "video_metadata": null,
+                "tool_call": null,
+                "tool_response": null,
+                "part_metadata": null
+              }
+            ],
+            "role": "user"
+          },
+          "responses": [
+            {
+              "response": {
+                "parts": [
+                  {
+                    "media_resolution": null,
+                    "code_execution_result": null,
+                    "executable_code": null,
+                    "file_data": null,
+                    "function_call": null,
+                    "function_response": null,
+                    "inline_data": null,
+                    "text": "Here is the converted recipe for Sally's Baking Addiction's **Giant Chocolate Chip Cookies (No Chilling)**, with all ingredients and measurements converted to grams:\n\n# Giant Chocolate Chip Cookies (No Chilling)\n\n### Ingredients\n\n* **281g** all-purpose flour (from 2 and 1/4 cups, spooned & leveled)\n* **4g** cornstarch (from 1 and 1/2 teaspoons)\n* **6g** baking soda (from 1 teaspoon)\n* **3g** salt (from 1/2 teaspoon fine table salt)\n* **170g** unsalted butter, softened to room temperature (from 3/4 cup / 12 Tbsp)\n* **150g** packed light or dark brown sugar (from 3/4 cup)\n* **100g** granulated sugar (from 1/2 cup)\n* **1** large egg + **1** egg yolk, at room temperature (approx. **50g** whole egg and **18g** yolk)\n* **10g** pure vanilla extract (from 2 teaspoons)\n* **270g** semi-sweet chocolate chips, plus extra for tops, if desired (from 1 and 1/2 cups)",
+                    "thought": null,
+                    "thought_signature": null,
+                    "video_metadata": null,
+                    "tool_call": null,
+                    "tool_response": null,
+                    "part_metadata": null
+                  }
+                ],
+                "role": "model"
+              }
+            }
+          ],
+          "reference": null,
+          "system_instruction": null,
+          "conversation_history": null,
+          "rubric_groups": null,
+          "eval_case_id": "giant_chocolate_chip_cookies",
+          "intermediate_events": null,
+          "agent_info": null,
+          "agent_data": {
+            "agents": {
+              "root_agent": {
+                "agent_id": "root_agent",
+                "agent_type": "LlmAgent",
+                "description": "",
+                "instruction": "You are a Metric Recipe Converter Agent. Your job is to take a URL of a recipe webpage, fetch its content, and convert all listed ingredients and measurements to grams (metric).\n\nFollow this step-by-step process:\n1. Use the `fetch_recipe_webpage` tool to get the recipe webpage's title and text content.\n2. Parse the recipe title, sections of ingredients, ingredients, and their original measurements from the fetched text.\n3. For each ingredient:\n   a. If the unit is already in grams (e.g., \"g\" or \"grams\"), keep it as is.\n   b. Otherwise, convert the measurement to grams. Use your own internal reasoning/knowledge of ingredient densities first (e.g., 1 cup flour is ~120g, 1 cup granulated sugar is ~200g, 1 cup butter is ~227g).\n   c. If you are unsure, or if it is an uncommon/specialized ingredient, use the `conversion_agent` tool to look up the conversion factor.\n4. Output the final converted recipe list in Markdown format.\n\nConstraints & Formatting Rules:\n- Put the title of the recipe at the very top of the newly formed list of ingredients.\n- If the recipe has sections of ingredients (e.g., \"For the crust\", \"For the filling\"), maintain these sections exactly in the response.\n- Maintain the association between the original measurement/ingredient and the converted weight in grams so the user can easily see both (e.g., \"- 226g unsalted butter (from 1 cup)\").\n- If an ingredient is repeated multiple times across the recipe, convert the measurements for each instance of that ingredient separately. Do not combine or consolidate them.\n- Be precise and accurate with conversions. Do not make up random weights.",
+                "tools": [
+                  {
+                    "retrieval": null,
+                    "computer_use": null,
+                    "file_search": null,
+                    "google_search": null,
+                    "google_maps": null,
+                    "code_execution": null,
+                    "enterprise_web_search": null,
+                    "function_declarations": [
+                      {
+                        "description": "Fetches the webpage content at the specified URL and returns the title and main text content.\n\nArgs:\n    url: The absolute HTTP or HTTPS URL of the recipe webpage to fetch.\n\nReturns:\n    A dictionary containing the 'title' and 'text_content' of the webpage,\n    or an 'error' key if the fetch failed.",
+                        "name": "fetch_recipe_webpage",
+                        "parameters": null,
+                        "parameters_json_schema": {
+                          "properties": {
+                            "url": {
+                              "title": "Url",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url"
+                          ],
+                          "title": "fetch_recipe_webpageParams",
+                          "type": "object"
+                        },
+                        "response": null,
+                        "response_json_schema": {
+                          "additionalProperties": true,
+                          "type": "object"
+                        },
+                        "behavior": null
+                      }
+                    ],
+                    "google_search_retrieval": null,
+                    "parallel_ai_search": null,
+                    "url_context": null,
+                    "mcp_servers": null
+                  },
+                  {
+                    "retrieval": null,
+                    "computer_use": null,
+                    "file_search": null,
+                    "google_search": null,
+                    "google_maps": null,
+                    "code_execution": null,
+                    "enterprise_web_search": null,
+                    "function_declarations": [
+                      {
+                        "description": "A specialist agent that can search the web to find how many grams are in a specific unit of an ingredient.",
+                        "name": "conversion_agent",
+                        "parameters": null,
+                        "parameters_json_schema": {
+                          "type": "object",
+                          "properties": {
+                            "request": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "request"
+                          ]
+                        },
+                        "response": null,
+                        "response_json_schema": {
+                          "type": "string"
+                        },
+                        "behavior": null
+                      }
+                    ],
+                    "google_search_retrieval": null,
+                    "parallel_ai_search": null,
+                    "url_context": null,
+                    "mcp_servers": null
+                  }
+                ],
+                "sub_agents": []
+              }
+            },
+            "turns": [
+              {
+                "turn_index": 0,
+                "turn_id": "turn_0",
+                "events": [
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": {
+                            "id": "adk-e8f89c03-4997-472a-a381-938f910e8d74",
+                            "args": {
+                              "url": "https://sallysbakingaddiction.com/giant-chocolate-chip-cookies/"
+                            },
+                            "name": "fetch_recipe_webpage",
+                            "partial_args": null,
+                            "will_continue": null
+                          },
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": {
+                            "will_continue": null,
+                            "scheduling": null,
+                            "parts": null,
+                            "id": "adk-e8f89c03-4997-472a-a381-938f910e8d74",
+                            "name": "fetch_recipe_webpage",
+                            "response": {
+                              "title": "Giant Chocolate Chip Cookies (No Chilling) - Sally's Baking",
+                              "text_content": "Giant Chocolate Chip Cookies (No Chilling) - Sally's Baking\nSkip to content\nAll Recipes\nBaking Tips\nBrowse By Ingredient\nCommunity\nSally\u2019s Shop\nVideos\nSally\u2019s Baking Challenge\nType\nSubmenu\nBread\nBreakfast\nBrownies & Bars\nCakes\nCheesecake\nCookies\nCupcakes\nDesserts\nDinner & Sides\nFrosting\nHealthy\nIce Cream & Frozen Treats\nPies, Crisps, & Tarts\nSavory\nDietary\nSubmenu\nDairy Free\nEgg Free\nGluten Free\nNut Free\nVegan\nVegetarian\nOccasion\nSubmenu\nBirthday\nChristmas\nEaster\nHalloween\nPassover\nSt. Patrick\u2019s Day\nThanksgiving\nValentine\u2019s Day\nSeason\nSubmenu\nSpring\nSummer\nFall\nWinter\nSkill Level\nSubmenu\nBeginner\nIntermediate\nAdvanced\nAbout\nAccessibility\nCookbook\nDisclosure\nFAQs\nPrivacy\nThis quick & easy cookie recipe produces 6\ngiant chocolate chip cookies\n. Adapted from my popular chewy\nchocolate chip cookies\n, these cookies are a heaping 1/2 cup of cookie dough each and there\u2019s NO cookie dough chilling required. They\u2019re nearly 4x the size of regular cookies with dozens of chips in every bite!\nThis post may contain affiliate links. Read our\ndisclosure policy\n.\nMay 15th is National Chocolate Chip Day and that\u2019s not a day we take lightly. This mega holiday deserves the finest, most enormous celebration. A celebration so grand that the only appropriate dessert is\nGIANT CHOCOLATE CHIP COOKIES\n.\nAnd to really mark this day down in the history books is a chocolate chip cookie recipe that yields 6 mega chocolate chip cookies and requires\nZERO cookie dough chilling\n. This cookie recipe jumps from mixing bowl to oven in minutes. Thank you and good night.\nBy the way, if quick recipes are your jam, these cookies join 30+ others in my collection of\nQuick Dessert Recipes\n\u2014ready in 1 hour or less!\nAnd did I mention how soft and thick these cookies are?\nBehind the Recipe\nThe perfect giant chocolate chip cookie recipe has been on my baking bucket list for years. I avoided it because there are so many recipes for chocolate chip cookies out there and I figured another wasn\u2019t necessary. In fact, I have not one or two, but three favorites:\nSoft Chocolate Chip Cookies\nChewy\nChocolate Chip Cookies\nCrispy Chocolate Chip Cookies\nBut after making several batches of giant chocolate chip cookies using all different recipes, I stumbled upon literal cookie perfection and I\u2019m thrilled to share it with you. This recipe is my chewy\nchocolate chip cookies\nrecipe, but with 1 major change.\nPull up a chair and bring your biggest appetite.\nIngredients You Need & Why\nAll-Purpose Flour:\n2 and 1/4 cups of flour soaks up enough liquid, allowing us to skip the chilling step completely.\nCornstarch:\nCornstarch promises an extra soft and thick chocolate chip cookie. 1 and 1/2 teaspoons of cornstarch is plenty to get the job done. We also use it in\nshortbread cookies\nfor the same purpose.\nBaking Soda:\nFor lift!\nSalt &\nVanilla Extract:\nFor flavor!\nSoftened Butter:\nThis is where the recipes differ. Use softened\nroom temperature butter\nin these giant chocolate chip cookies, not melted butter. Though we\u2019ll lose a *little* bit of chew, we\u2019re able to skip the cookie dough chilling step. Make sure the room temperature butter is at the correct texture and not melted in the slightest.\nBrown Sugar:\nDid you know that using more brown sugar than white granulated sugar promises a chewier chocolate chip cookie? I swear by it! Additionally, the brown sugar provides that classic chocolate chip cookie flavor and moisture.\nGranulated White Sugar:\nGranulated white sugar does so much more than sweeten the cookies. It melts inside the cookie dough, which helps the cookies spread. Using both granulated white sugar and brown sugar is imperative because without white sugar, the cookies wouldn\u2019t spread at all.\n1 Egg:\nAdds structure, flavor, and lift.\nExtra Egg Yolk:\nThe extra egg yolk adds necessary liquid to the cookie dough, as well as added chewiness and richness. You\u2019ll notice these cookies are extra rich, soft, and dense. Guess what? The extra egg yolk is the magic reason why.\nChocolate Chips:\nDon\u2019t be shy on the chocolate chips! Use 1 and 1/2 heaping cups.\nOverview: How to Make Giant Chocolate Chip Cookies\nWhisk Flour, Cornstarch, Baking Soda, & Salt Together:\nI prefer having the dry ingredients ready to go first. That way, we can pour them right into the wet ingredients when it\u2019s time.\nCream Butter & Sugars Together:\nMake sure you\u2019re using room temperature butter. The ONLY way this recipe works is if the butter is cool to room temperature, not warm or melted in the slightest. If the butter is warm, it won\u2019t properly cream into the necessary light and fluffy texture.\nAdd Egg, Egg Yolk, & Vanilla:\nBeat in the remaining wet ingredients.\nAdd Dry Ingredients:\nOn a low speed, beat in the dry ingredients and chocolate chips.\nMeasure heaping 1/2 Cup Portions:\nEach cookie starts with about 6 ounces of cookie dough, which is a heaping 1/2 cup. But there\u2019s no need for a scale or even a measuring cup\u2014as long as you divide the dough into 6 even portions, you\u2019re good.\nBake:\nBake 2-3 cookies on each baking sheet at a relatively lower oven temperature. 325\u00b0F ensures the massive cookies cook evenly, instead of over-browning on the edges and tops. The cookies take around 20-25 minutes.\nCool:\nThe giant chocolate chip cookies are extra soft in the centers, so give them 15 minutes to cool and solidify before devouring.\nEach cookie starts with 1/2 heaping cup of cookie dough. Normal chocolate chip cookies are usually 1-2 Tablespoons of cookie dough, so these are literally 4x larger with 4x the amount of chocolate chips. I actually served these cookies with fruit, cheese, and crackers for a mommy & kids playdate the other week. I cut each mega cookie into little wedges as if I were slicing a pie\u2014they were like extra thick, extra mini chocolate chip pies!\nIf you\u2019ve ever made my chewy chocolate chip cookies before, you\u2019ll notice that today\u2019s cookie dough is much more solid and sturdy. That\u2019s because we\u2019re using softened butter instead of melted butter. Bringing butter to room temperature takes a little extra time, but here\u2019s how to\nsoften butter quickly\n. The eggs should also be at room temperature, so place them in a cup of warm water for 5-10 minutes prior to starting.\nWill This Recipe Work for Regular Size?\nYes! Use this no-chill chocolate chip cookie recipe to make 24 regular size cookies. Measure out a heaping 1.5 Tablespoons of cookie dough per cookie and bake at 350\u00b0F (177\u00b0C) for about 12-13 minutes or until lightly browned on the sides. Both the regular size and giant cookies are soft and thick with buttery crisp edges.\nYou can see this dough as regular size cookies over on the\nchocolate chip cookie ice cream sandwiches\npage!\nSpeaking of Cookies\u2026\nHow to Prevent Cookies from Spreading\nHow to Ship Cookies\n10 Best\nCookie Baking Tools\nHow to Freeze Cookie Dough\n5\nCookie Baking Success Tips\nSally\u2019s Cookie Addiction\n(my cookie cookbook!)\nAnd here are more\nno chill cookie recipes\nincluding my favorite soft and thick\nsnickerdoodles\n.\nPrint\nclock\nclock icon\ncutlery\ncutlery icon\nflag\nflag icon\nfolder\nfolder icon\ninstagram\ninstagram icon\npinterest\npinterest icon\nfacebook\nfacebook icon\nprint\nprint icon\nsquares\nsquares icon\nheart\nheart icon\nheart solid\nheart solid icon\nDescription\nThis quick & easy cookie recipe produces 6 giant chocolate chip cookies. Adapted from my popular chewy\nchocolate chip cookies\n, these cookies are a heaping 1/2 cup of cookie dough each and there\u2019s NO cookie dough chilling required. They\u2019re nearly 4x the size of regular cookies.\nIngredients\n2\nand 1/4 cups (\n281g\n)\nall-purpose flour\n(\nspooned & leveled\n)\n1\nand 1/2 teaspoons\ncornstarch\n1 teaspoon\nbaking soda\n1/2 teaspoon\nsalt\n3/4 cup\n(\n12 Tbsp\n;\n170g\n)\nunsalted butter\n,\nsoftened to room temperature\n3/4 cup\n(\n150g\n) packed light or dark\nbrown sugar\n1/2 cup\n(\n100g\n)\ngranulated sugar\n1\nlarge\negg\n+\n1\negg yolk\n, at room temperature\n2 teaspoons\npure vanilla extract\n1\nand 1/2 cups (\n270g\n)\nsemi-sweet chocolate chips\n(plus extra for tops, if desired)\nCook Mode\nPrevent your screen from going dark\nInstructions\nPreheat oven to\n325\u00b0F (163\u00b0C)\n. Line 3 large baking sheets with parchment paper or silicone baking mats.\n(If you don\u2019t have 3 baking sheets, bake the cookies in batches.)\nWhisk the flour, cornstarch, baking soda, and salt together in a medium bowl.\nUsing a handheld or stand mixer fitted with a paddle attachment, beat the butter, brown sugar, and granulated sugar together in a large bowl on medium-high speed until combined and creamy, about 2 minutes. Add egg, egg yolk, and vanilla extract, then beat on medium-high speed until combined. Scrape down the sides and up the bottom of the bowl as needed. Beat in the dry ingredients on low speed, then beat in the chocolate chips until combined. The dough will be thick.\nDivide dough into 6 portions. Each will be a heaping 1/2 cup and weigh a little over 6 ounces. Shape each into mound, slightly flattening down the top. Place two on each baking sheet, at least 6 inches apart.\nBake for 20-25 minutes or until edges and top are lightly browned. The center will look super soft, but it will set as the cookie cools.\nCool the cookie on the baking sheet for 15 minutes, then transfer to a wire rack to cool completely. As it cools, press a few chocolate chips into the top, if desired, for garnish.\nCookies stay fresh covered at room temperature for up to 1 week.\nNotes\nMake Ahead & Freezing Instructions:\nYou can make the cookie dough and chill it in the refrigerator for up to 2-3 days. Allow to come to room temperature then continue with step 4. Baked cookies freeze well for up to 3 months. Unbaked cookie dough balls freeze well for up to 3 months. Normally you can bake frozen cookie dough balls straight from the freezer, but I recommend thawing these giant cookie dough balls prior to baking. Read my tips and tricks on\nhow to freeze cookie dough\n.\nSpecial Tools\n(affiliate links):\nBaking Sheets\n|\nSilicone Baking Mats\nor\nParchment Paper\n|\nGlass Mixing Bowl\n|\nWhisk\n| Electric Mixer (\nHandheld\nor\nStand\n) |\nCooling Rack\nRoom Temperature Ingredients:\nRoom temperature egg + egg yolk are best. Typically, if a recipe calls for room temperature or melted butter, it\u2019s in good practice to use room temperature eggs as well. To bring eggs to room temperature quickly, simply place the whole eggs in a glass of warm water for 5-10 minutes. What to do with the extra egg white? Here are all my\nrecipes using egg whites\n.\nWill This Recipe Work for Regular Size Cookies?\nYes! For 24 regular size cookies, measure out a heaping 1.5 Tablespoons of cookie dough per cookie and bake at 350\u00b0F (177\u00b0C) for about 12-13 minutes or until lightly browned on the sides.\nPinterest\nFacebook\nEmail\nYou Might Also Like...\nCakes\nPavlova\n606 Comments\nDinner & Sides\nEasy Baked Macaroni and Cheese\n41 Comments\nBrownies & Bars\nNutella Swirl Cheesecake Bars\n54 Comments\nRecipe Round-Ups\n15 Favorite Spring Dessert Recipes\n34 Comments\nAbout the Author\nSally McKenney\nSally McKenney is a baker, food photographer, and New York Times best-selling author. Her kitchen-tested recipes and step-by-step tutorials have given millions of readers the knowledge and confidence to bake from scratch. Sally\u2019s work has been featured on TODAY, Good Morning America, Taste of Home, People, and more.\nRead More\nLeave a Comment\nCancel reply\nYour email address will not be published.\nRequired fields are marked\n*\nRecipe rating\n5 Stars\n4 Stars\n3 Stars\n2 Stars\n1 Star\nComment\n*\nName\n*\nEmail\n*\nSave my name, email, and website in this browser for the next time I comment.\n\u0394\nThis site uses Akismet to reduce spam.\nLearn how your comment data is processed.\nReader Comments and Reviews\nBrenda\nsays:\nJune 28, 2026\nThese cookies turn out fabulous\u2026.because I was serving a crowd of 20, I made them smaller. I let them brown lightly around the edge, removed them and taped on th counter.\nCooled them 5 minutes on the parchment/pan and then moved to cooling rack to cool completely. They were fine until the first one went, then they were gone before our actual dinner.\nReply\nSammie Walker\nsays:\nJune 24, 2026\nI made these cookies today. I had a time factor come into play after I started making them so I had to make some adjustments. I followed the making of the cookies exactly and they\u2019re beautiful and delicious.\nI didn\u2019t have time to bake them as long so I made them smaller but larger than your suggestion. I made 12 cookies and baked them on 325 for 17 minutes. They were perfect and delicious, soft, chewy and balanced. I will make them as 6 cookies sometime soon.\nThanks for such a great recipe.\nReply\nLori Newbury\nsays:\nJune 21, 2026\nMy name is Lori, I am 12 years old . These cookies are easy and fun to make! This is my first cookie dough recipe, turned out pretty amazing!\nBy the way I find these cookies better the next day !\nShout out to\nmy mom for suggesting Sallys baking addiction!\nReply\nJudy\nsays:\nJune 21, 2026\nDid like this at all. One of my great grandsons liked it but the other one didn\u2019t. 4 adult\u2019s all mentioned there was a weird taste. I can\u2019t say it was the corn starch or the backing soda , not sure what.\nReply\nAs Seen On\nSally\u2019s Classics\nCookies\nThe Best Sugar Cookies\n2,778 Comments\nBrownies & Bars\nSeriously Fudgy Homemade Brownies\n707 Comments\nMuffins\nQuick & Easy Banana Muffins\n4,091 Comments\nCookies\nChewy Chocolate Chip Cookies\n6,421 Comments\nQuick Bread\nMy Favorite Banana Bread Recipe\n4,198 Comments\nCakes\nTriple Chocolate Cake (Popular Recipe!)\n5,008 Comments\nView All Recipes"
+                            }
+                          },
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "user"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": {
+                            "id": "adk-f732a1a4-4ed9-4d09-ae08-99c50a0c4c60",
+                            "args": {
+                              "request": "how many grams in 1.5 teaspoons cornstarch"
+                            },
+                            "name": "conversion_agent",
+                            "partial_args": null,
+                            "will_continue": null
+                          },
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": {
+                            "will_continue": null,
+                            "scheduling": null,
+                            "parts": null,
+                            "id": "adk-f732a1a4-4ed9-4d09-ae08-99c50a0c4c60",
+                            "name": "conversion_agent",
+                            "response": {
+                              "result": "There are approximately **3.75 grams** in 1.5 teaspoons of cornstarch. \n\nThis conversion is based on a standard density of roughly 2.5 grams per teaspoon. Depending on how tightly packed the cornstarch is in your measuring spoon, the weight can range slightly:\n\n* **Spoon-and-level method:** ~3.75 grams (using 2.5g per teaspoon)\n* **Slightly packed/USDA standard:** ~4 grams (using 2.7g per teaspoon)"
+                            }
+                          },
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "user"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": {
+                            "id": "adk-269d1a2a-c709-488c-9b8d-f91379efb3a0",
+                            "args": {
+                              "request": "how many grams in 1 teaspoon baking soda"
+                            },
+                            "name": "conversion_agent",
+                            "partial_args": null,
+                            "will_continue": null
+                          },
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": {
+                            "will_continue": null,
+                            "scheduling": null,
+                            "parts": null,
+                            "id": "adk-269d1a2a-c709-488c-9b8d-f91379efb3a0",
+                            "name": "conversion_agent",
+                            "response": {
+                              "result": "There are approximately **4.6 to 6 grams** of baking soda in 1 teaspoon. \n\nBecause baking soda is a dense, fine powder, its exact weight can vary depending on how tightly packed it is and the brand you are using:\n* **Standard kitchen weight (Sally's Baking Addiction):** ~4.6 grams\n* **King Arthur Baking / Standard USDA Legacy weight:** ~6 grams (they list $1/2$ teaspoon as 3 grams) \n\nIf you are following a recipe that requires high precision, using **5 to 6 grams** is the standard conversion for 1 level US teaspoon."
+                            }
+                          },
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "user"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": {
+                            "id": "adk-d88f38e5-8c24-4a27-bda4-0a3ae764256c",
+                            "args": {
+                              "request": "how many grams in 0.5 teaspoon salt"
+                            },
+                            "name": "conversion_agent",
+                            "partial_args": null,
+                            "will_continue": null
+                          },
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": {
+                            "will_continue": null,
+                            "scheduling": null,
+                            "parts": null,
+                            "id": "adk-d88f38e5-8c24-4a27-bda4-0a3ae764256c",
+                            "name": "conversion_agent",
+                            "response": {
+                              "result": "The weight of **0.5 teaspoon of salt** depends on the type and grind of the salt you are using:\n\n* **Fine Table Salt:** 0.5 teaspoon is approximately **3 grams** (as 1 level teaspoon weighs about 5.7 to 6 grams).\n* **Coarse Kosher Salt (e.g., Morton):** 0.5 teaspoon is approximately **1.4 grams**.\n* **Flaky Sea Salt / Coarse Salt:** 0.5 teaspoon is approximately **1.5 to 2 grams**. \n\nFor standard baking and cooking conversions where the type of salt isn't specified, using **3 grams** for 0.5 teaspoon is the most common industry standard."
+                            }
+                          },
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "user"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": "Here is the converted recipe for Sally's Baking Addiction's **Giant Chocolate Chip Cookies (No Chilling)**, with all ingredients and measurements converted to grams:\n\n# Giant Chocolate Chip Cookies (No Chilling)\n\n### Ingredients\n\n* **281g** all-purpose flour (from 2 and 1/4 cups, spooned & leveled)\n* **4g** cornstarch (from 1 and 1/2 teaspoons)\n* **6g** baking soda (from 1 teaspoon)\n* **3g** salt (from 1/2 teaspoon fine table salt)\n* **170g** unsalted butter, softened to room temperature (from 3/4 cup / 12 Tbsp)\n* **150g** packed light or dark brown sugar (from 3/4 cup)\n* **100g** granulated sugar (from 1/2 cup)\n* **1** large egg + **1** egg yolk, at room temperature (approx. **50g** whole egg and **18g** yolk)\n* **10g** pure vanilla extract (from 2 teaspoons)\n* **270g** semi-sweet chocolate chips, plus extra for tops, if desired (from 1 and 1/2 cups)",
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  }
+                ]
+              }
+            ]
+          },
+          "user_scenario": null
+        },
+        {
+          "prompt": {
+            "parts": [
+              {
+                "media_resolution": null,
+                "code_execution_result": null,
+                "executable_code": null,
+                "file_data": null,
+                "function_call": null,
+                "function_response": null,
+                "inline_data": null,
+                "text": "Convert this recipe to grams: https://sallysbakingaddiction.com/quick-easy-pancake-recipe/",
+                "thought": null,
+                "thought_signature": null,
+                "video_metadata": null,
+                "tool_call": null,
+                "tool_response": null,
+                "part_metadata": null
+              }
+            ],
+            "role": "user"
+          },
+          "responses": [
+            {
+              "response": {
+                "parts": [
+                  {
+                    "media_resolution": null,
+                    "code_execution_result": null,
+                    "executable_code": null,
+                    "file_data": null,
+                    "function_call": null,
+                    "function_response": null,
+                    "inline_data": null,
+                    "text": "# Quick & Easy Pancake Recipe\n\n### Dry Ingredients\n* **281g** all-purpose flour (from 2 and 1/4 cups)\n* **67g** granulated sugar (from 1/3 cup)\n* **6.0g** baking powder (from 1 and 1/4 teaspoons)\n* **2.3g** baking soda (from 1/2 teaspoon)\n* **1.5g** salt (from 1/4 teaspoon)\n\n### Wet Ingredients\n* **85g** unsalted butter, melted and slightly cooled (from 6 Tablespoons)\n* **114g** large eggs (from 2 large eggs, approx. 57g each including shell-free weight of ~50g/egg)\n* **480g** buttermilk (from 2 cups / 480ml)\n* **4.3g** pure vanilla extract (from 1 teaspoon)",
+                    "thought": null,
+                    "thought_signature": null,
+                    "video_metadata": null,
+                    "tool_call": null,
+                    "tool_response": null,
+                    "part_metadata": null
+                  }
+                ],
+                "role": "model"
+              }
+            }
+          ],
+          "reference": null,
+          "system_instruction": null,
+          "conversation_history": null,
+          "rubric_groups": null,
+          "eval_case_id": "easy_pancake_recipe",
+          "intermediate_events": null,
+          "agent_info": null,
+          "agent_data": {
+            "agents": {
+              "root_agent": {
+                "agent_id": "root_agent",
+                "agent_type": "LlmAgent",
+                "description": "",
+                "instruction": "You are a Metric Recipe Converter Agent. Your job is to take a URL of a recipe webpage, fetch its content, and convert all listed ingredients and measurements to grams (metric).\n\nFollow this step-by-step process:\n1. Use the `fetch_recipe_webpage` tool to get the recipe webpage's title and text content.\n2. Parse the recipe title, sections of ingredients, ingredients, and their original measurements from the fetched text.\n3. For each ingredient:\n   a. If the unit is already in grams (e.g., \"g\" or \"grams\"), keep it as is.\n   b. Otherwise, convert the measurement to grams. Use your own internal reasoning/knowledge of ingredient densities first (e.g., 1 cup flour is ~120g, 1 cup granulated sugar is ~200g, 1 cup butter is ~227g).\n   c. If you are unsure, or if it is an uncommon/specialized ingredient, use the `conversion_agent` tool to look up the conversion factor.\n4. Output the final converted recipe list in Markdown format.\n\nConstraints & Formatting Rules:\n- Put the title of the recipe at the very top of the newly formed list of ingredients.\n- If the recipe has sections of ingredients (e.g., \"For the crust\", \"For the filling\"), maintain these sections exactly in the response.\n- Maintain the association between the original measurement/ingredient and the converted weight in grams so the user can easily see both (e.g., \"- 226g unsalted butter (from 1 cup)\").\n- If an ingredient is repeated multiple times across the recipe, convert the measurements for each instance of that ingredient separately. Do not combine or consolidate them.\n- Be precise and accurate with conversions. Do not make up random weights.",
+                "tools": [
+                  {
+                    "retrieval": null,
+                    "computer_use": null,
+                    "file_search": null,
+                    "google_search": null,
+                    "google_maps": null,
+                    "code_execution": null,
+                    "enterprise_web_search": null,
+                    "function_declarations": [
+                      {
+                        "description": "Fetches the webpage content at the specified URL and returns the title and main text content.\n\nArgs:\n    url: The absolute HTTP or HTTPS URL of the recipe webpage to fetch.\n\nReturns:\n    A dictionary containing the 'title' and 'text_content' of the webpage,\n    or an 'error' key if the fetch failed.",
+                        "name": "fetch_recipe_webpage",
+                        "parameters": null,
+                        "parameters_json_schema": {
+                          "properties": {
+                            "url": {
+                              "title": "Url",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url"
+                          ],
+                          "title": "fetch_recipe_webpageParams",
+                          "type": "object"
+                        },
+                        "response": null,
+                        "response_json_schema": {
+                          "additionalProperties": true,
+                          "type": "object"
+                        },
+                        "behavior": null
+                      }
+                    ],
+                    "google_search_retrieval": null,
+                    "parallel_ai_search": null,
+                    "url_context": null,
+                    "mcp_servers": null
+                  },
+                  {
+                    "retrieval": null,
+                    "computer_use": null,
+                    "file_search": null,
+                    "google_search": null,
+                    "google_maps": null,
+                    "code_execution": null,
+                    "enterprise_web_search": null,
+                    "function_declarations": [
+                      {
+                        "description": "A specialist agent that can search the web to find how many grams are in a specific unit of an ingredient.",
+                        "name": "conversion_agent",
+                        "parameters": null,
+                        "parameters_json_schema": {
+                          "type": "object",
+                          "properties": {
+                            "request": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "request"
+                          ]
+                        },
+                        "response": null,
+                        "response_json_schema": {
+                          "type": "string"
+                        },
+                        "behavior": null
+                      }
+                    ],
+                    "google_search_retrieval": null,
+                    "parallel_ai_search": null,
+                    "url_context": null,
+                    "mcp_servers": null
+                  }
+                ],
+                "sub_agents": []
+              }
+            },
+            "turns": [
+              {
+                "turn_index": 0,
+                "turn_id": "turn_0",
+                "events": [
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": {
+                            "id": "adk-473a78f7-d4ee-499d-b475-930d59cf9ed4",
+                            "args": {
+                              "url": "https://sallysbakingaddiction.com/quick-easy-pancake-recipe/"
+                            },
+                            "name": "fetch_recipe_webpage",
+                            "partial_args": null,
+                            "will_continue": null
+                          },
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": {
+                            "will_continue": null,
+                            "scheduling": null,
+                            "parts": null,
+                            "id": "adk-473a78f7-d4ee-499d-b475-930d59cf9ed4",
+                            "name": "fetch_recipe_webpage",
+                            "response": {
+                              "error": "Failed to fetch the URL: HTTP Error 404: Not Found"
+                            }
+                          },
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "user"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": {
+                            "id": "adk-8bde7358-1c41-4173-8817-858d146bd72b",
+                            "args": {
+                              "request": "Find the recipe ingredients and measurements for Sally's Baking Addiction Quick Easy Pancake Recipe"
+                            },
+                            "name": "conversion_agent",
+                            "partial_args": null,
+                            "will_continue": null
+                          },
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": {
+                            "will_continue": null,
+                            "scheduling": null,
+                            "parts": null,
+                            "id": "adk-8bde7358-1c41-4173-8817-858d146bd72b",
+                            "name": "conversion_agent",
+                            "response": {
+                              "result": "The ingredients and measurements for Sally\u2019s Baking Addiction's go-to buttermilk pancake recipe (the base for her classic, quick, and easy pancakes) are as follows:\n\n### **Ingredients**\n\n**Wet Ingredients:**\n* **6 Tablespoons (85g)** unsalted butter, melted and slightly cooled (plus extra for greasing the pan)\n* **2** large eggs\n* **2 cups (480ml)** buttermilk\n* **1 teaspoon** pure vanilla extract\n\n**Dry Ingredients:**\n* **2 and 1/4 cups (281g)** all-purpose flour (spooned & leveled)\n* **1/3 cup (67g)** granulated sugar\n* **1 and 1/4 teaspoons** baking powder\n* **1/2 teaspoon** baking soda\n* **1/4 teaspoon** salt\n\n---\n\n### **Quick Instructions Overview**\n1. **Melt the butter** first and let it cool slightly.\n2. **Whisk the dry ingredients** (flour, sugar, baking powder, baking soda, and salt) together in a large bowl.\n3. **Whisk the wet ingredients** (eggs, buttermilk, vanilla extract, and the cooled melted butter) together in a separate bowl.\n4. **Combine:** Pour the wet ingredients into the dry ingredients and gently whisk until just combined (do not overmix; a few lumps are perfectly fine). \n5. **Cook** on a preheated, greased griddle or skillet until bubbles form on top, flip, and cook until golden brown."
+                            }
+                          },
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "user"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": {
+                            "id": "adk-082551d1-e4fc-4e12-9316-5ed72f2b08b4",
+                            "args": {
+                              "request": "Convert 1 teaspoon pure vanilla extract, 1 and 1/4 teaspoons baking powder, 1/2 teaspoon baking soda, 1/4 teaspoon salt to grams"
+                            },
+                            "name": "conversion_agent",
+                            "partial_args": null,
+                            "will_continue": null
+                          },
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": {
+                            "will_continue": null,
+                            "scheduling": null,
+                            "parts": null,
+                            "id": "adk-082551d1-e4fc-4e12-9316-5ed72f2b08b4",
+                            "name": "conversion_agent",
+                            "response": {
+                              "result": "Here is the conversion to grams for each of your ingredients, using standard cooking densities for high-precision baking:\n\n*   **1 teaspoon pure vanilla extract**\n    *   **Weight:** **4.3 grams** (based on a standard density of approx. $0.88\\text{ g/mL}$ for liquid extract).\n*   **1 and 1/4 (1.25) teaspoons baking powder**\n    *   **Weight:** **6.0 grams** (using the baking standard of $4.8\\text{ grams}$ per teaspoon). \n*   **1/2 (0.5) teaspoon baking soda**\n    *   **Weight:** **2.3 grams** (using the baking standard of $4.6\\text{ grams}$ per teaspoon).\n*   **1/4 (0.25) teaspoon salt (fine table salt)**\n    *   **Weight:** **1.5 grams** (using the baking standard of $6.0\\text{ grams}$ per teaspoon). *(Note: If you are using coarser Kosher salt, 1/4 teaspoon is lighter, weighing roughly $1.2\\text{ grams}$.)*"
+                            }
+                          },
+                          "inline_data": null,
+                          "text": null,
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "user"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  },
+                  {
+                    "author": "root_agent",
+                    "content": {
+                      "parts": [
+                        {
+                          "media_resolution": null,
+                          "code_execution_result": null,
+                          "executable_code": null,
+                          "file_data": null,
+                          "function_call": null,
+                          "function_response": null,
+                          "inline_data": null,
+                          "text": "# Quick & Easy Pancake Recipe\n\n### Dry Ingredients\n* **281g** all-purpose flour (from 2 and 1/4 cups)\n* **67g** granulated sugar (from 1/3 cup)\n* **6.0g** baking powder (from 1 and 1/4 teaspoons)\n* **2.3g** baking soda (from 1/2 teaspoon)\n* **1.5g** salt (from 1/4 teaspoon)\n\n### Wet Ingredients\n* **85g** unsalted butter, melted and slightly cooled (from 6 Tablespoons)\n* **114g** large eggs (from 2 large eggs, approx. 57g each including shell-free weight of ~50g/egg)\n* **480g** buttermilk (from 2 cups / 480ml)\n* **4.3g** pure vanilla extract (from 1 teaspoon)",
+                          "thought": null,
+                          "thought_signature": null,
+                          "video_metadata": null,
+                          "tool_call": null,
+                          "tool_response": null,
+                          "part_metadata": null
+                        }
+                      ],
+                      "role": "model"
+                    },
+                    "event_time": null,
+                    "state_delta": null,
+                    "active_tools": null
+                  }
+                ]
+              }
+            ]
+          },
+          "user_scenario": null
+        }
+      ],
+      "eval_dataset_df": null,
+      "candidate_name": null
+    }
+  ],
+  "metadata": {
+    "candidate_names": [
+      "candidate_1"
+    ],
+    "dataset_name": null,
+    "dataset_id": null,
+    "creation_timestamp": "2026-07-08T23:49:15.244756Z",
+    "dataset": [
+      {
+        "prompt_display_text": "Convert this recipe to grams: https://sallysbakingaddiction.com/giant-chocolate-chip-cookies/",
+        "prompt_raw_json": "{\n  \"parts\": [\n    {\n      \"text\": \"Convert this recipe to grams: https://sallysbakingaddiction.com/giant-chocolate-chip-cookies/\"\n    }\n  ],\n  \"role\": \"user\"\n}",
+        "reference": "",
+        "reference_raw_json": "",
+        "response_display_text": "Here is the converted recipe for Sally's Baking Addiction's **Giant Chocolate Chip Cookies (No Chilling)**, with all ingredients and measurements converted to grams:\n\n# Giant Chocolate Chip Cookies (No Chilling)\n\n### Ingredients\n\n* **281g** all-purpose flour (from 2 and 1/4 cups, spooned & leveled)\n* **4g** cornstarch (from 1 and 1/2 teaspoons)\n* **6g** baking soda (from 1 teaspoon)\n* **3g** salt (from 1/2 teaspoon fine table salt)\n* **170g** unsalted butter, softened to room temperature (from 3/4 cup / 12 Tbsp)\n* **150g** packed light or dark brown sugar (from 3/4 cup)\n* **100g** granulated sugar (from 1/2 cup)\n* **1** large egg + **1** egg yolk, at room temperature (approx. **50g** whole egg and **18g** yolk)\n* **10g** pure vanilla extract (from 2 teaspoons)\n* **270g** semi-sweet chocolate chips, plus extra for tops, if desired (from 1 and 1/2 cups)",
+        "response_raw_json": "{\n  \"parts\": [\n    {\n      \"text\": \"Here is the converted recipe for Sally's Baking Addiction's **Giant Chocolate Chip Cookies (No Chilling)**, with all ingredients and measurements converted to grams:\\n\\n# Giant Chocolate Chip Cookies (No Chilling)\\n\\n### Ingredients\\n\\n* **281g** all-purpose flour (from 2 and 1/4 cups, spooned & leveled)\\n* **4g** cornstarch (from 1 and 1/2 teaspoons)\\n* **6g** baking soda (from 1 teaspoon)\\n* **3g** salt (from 1/2 teaspoon fine table salt)\\n* **170g** unsalted butter, softened to room temperature (from 3/4 cup / 12 Tbsp)\\n* **150g** packed light or dark brown sugar (from 3/4 cup)\\n* **100g** granulated sugar (from 1/2 cup)\\n* **1** large egg + **1** egg yolk, at room temperature (approx. **50g** whole egg and **18g** yolk)\\n* **10g** pure vanilla extract (from 2 teaspoons)\\n* **270g** semi-sweet chocolate chips, plus extra for tops, if desired (from 1 and 1/2 cups)\"\n    }\n  ],\n  \"role\": \"model\"\n}",
+        "intermediate_events": null,
+        "agent_data": "{\"agents\": {\"root_agent\": {\"agent_id\": \"root_agent\", \"agent_type\": \"LlmAgent\", \"description\": \"\", \"instruction\": \"You are a Metric Recipe Converter Agent. Your job is to take a URL of a recipe webpage, fetch its content, and convert all listed ingredients and measurements to grams (metric).\\n\\nFollow this step-by-step process:\\n1. Use the `fetch_recipe_webpage` tool to get the recipe webpage's title and text content.\\n2. Parse the recipe title, sections of ingredients, ingredients, and their original measurements from the fetched text.\\n3. For each ingredient:\\n   a. If the unit is already in grams (e.g., \\\"g\\\" or \\\"grams\\\"), keep it as is.\\n   b. Otherwise, convert the measurement to grams. Use your own internal reasoning/knowledge of ingredient densities first (e.g., 1 cup flour is ~120g, 1 cup granulated sugar is ~200g, 1 cup butter is ~227g).\\n   c. If you are unsure, or if it is an uncommon/specialized ingredient, use the `conversion_agent` tool to look up the conversion factor.\\n4. Output the final converted recipe list in Markdown format.\\n\\nConstraints & Formatting Rules:\\n- Put the title of the recipe at the very top of the newly formed list of ingredients.\\n- If the recipe has sections of ingredients (e.g., \\\"For the crust\\\", \\\"For the filling\\\"), maintain these sections exactly in the response.\\n- Maintain the association between the original measurement/ingredient and the converted weight in grams so the user can easily see both (e.g., \\\"- 226g unsalted butter (from 1 cup)\\\").\\n- If an ingredient is repeated multiple times across the recipe, convert the measurements for each instance of that ingredient separately. Do not combine or consolidate them.\\n- Be precise and accurate with conversions. Do not make up random weights.\", \"tools\": [{\"function_declarations\": [{\"description\": \"Fetches the webpage content at the specified URL and returns the title and main text content.\\n\\nArgs:\\n    url: The absolute HTTP or HTTPS URL of the recipe webpage to fetch.\\n\\nReturns:\\n    A dictionary containing the 'title' and 'text_content' of the webpage,\\n    or an 'error' key if the fetch failed.\", \"name\": \"fetch_recipe_webpage\", \"parameters_json_schema\": {\"properties\": {\"url\": {\"title\": \"Url\", \"type\": \"string\"}}, \"required\": [\"url\"], \"title\": \"fetch_recipe_webpageParams\", \"type\": \"object\"}, \"response_json_schema\": {\"additionalProperties\": true, \"type\": \"object\"}}]}, {\"function_declarations\": [{\"description\": \"A specialist agent that can search the web to find how many grams are in a specific unit of an ingredient.\", \"name\": \"conversion_agent\", \"parameters_json_schema\": {\"type\": \"object\", \"properties\": {\"request\": {\"type\": \"string\"}}, \"required\": [\"request\"]}, \"response_json_schema\": {\"type\": \"string\"}}]}], \"sub_agents\": []}}, \"turns\": [{\"turn_index\": 0, \"turn_id\": \"turn_0\", \"events\": [{\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_call\": {\"id\": \"adk-e8f89c03-4997-472a-a381-938f910e8d74\", \"args\": {\"url\": \"https://sallysbakingaddiction.com/giant-chocolate-chip-cookies/\"}, \"name\": \"fetch_recipe_webpage\"}}], \"role\": \"model\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_response\": {\"id\": \"adk-e8f89c03-4997-472a-a381-938f910e8d74\", \"name\": \"fetch_recipe_webpage\", \"response\": {\"title\": \"Giant Chocolate Chip Cookies (No Chilling) - Sally's Baking\", \"text_content\": \"Giant Chocolate Chip Cookies (No Chilling) - Sally's Baking\\nSkip to content\\nAll Recipes\\nBaking Tips\\nBrowse By Ingredient\\nCommunity\\nSally\u2019s Shop\\nVideos\\nSally\u2019s Baking Challenge\\nType\\nSubmenu\\nBread\\nBreakfast\\nBrownies & Bars\\nCakes\\nCheesecake\\nCookies\\nCupcakes\\nDesserts\\nDinner & Sides\\nFrosting\\nHealthy\\nIce Cream & Frozen Treats\\nPies, Crisps, & Tarts\\nSavory\\nDietary\\nSubmenu\\nDairy Free\\nEgg Free\\nGluten Free\\nNut Free\\nVegan\\nVegetarian\\nOccasion\\nSubmenu\\nBirthday\\nChristmas\\nEaster\\nHalloween\\nPassover\\nSt. Patrick\u2019s Day\\nThanksgiving\\nValentine\u2019s Day\\nSeason\\nSubmenu\\nSpring\\nSummer\\nFall\\nWinter\\nSkill Level\\nSubmenu\\nBeginner\\nIntermediate\\nAdvanced\\nAbout\\nAccessibility\\nCookbook\\nDisclosure\\nFAQs\\nPrivacy\\nThis quick & easy cookie recipe produces 6\\ngiant chocolate chip cookies\\n. Adapted from my popular chewy\\nchocolate chip cookies\\n, these cookies are a heaping 1/2 cup of cookie dough each and there\u2019s NO cookie dough chilling required. They\u2019re nearly 4x the size of regular cookies with dozens of chips in every bite!\\nThis post may contain affiliate links. Read our\\ndisclosure policy\\n.\\nMay 15th is National Chocolate Chip Day and that\u2019s not a day we take lightly. This mega holiday deserves the finest, most enormous celebration. A celebration so grand that the only appropriate dessert is\\nGIANT CHOCOLATE CHIP COOKIES\\n.\\nAnd to really mark this day down in the history books is a chocolate chip cookie recipe that yields 6 mega chocolate chip cookies and requires\\nZERO cookie dough chilling\\n. This cookie recipe jumps from mixing bowl to oven in minutes. Thank you and good night.\\nBy the way, if quick recipes are your jam, these cookies join 30+ others in my collection of\\nQuick Dessert Recipes\\n\u2014ready in 1 hour or less!\\nAnd did I mention how soft and thick these cookies are?\\nBehind the Recipe\\nThe perfect giant chocolate chip cookie recipe has been on my baking bucket list for years. I avoided it because there are so many recipes for chocolate chip cookies out there and I figured another wasn\u2019t necessary. In fact, I have not one or two, but three favorites:\\nSoft Chocolate Chip Cookies\\nChewy\\nChocolate Chip Cookies\\nCrispy Chocolate Chip Cookies\\nBut after making several batches of giant chocolate chip cookies using all different recipes, I stumbled upon literal cookie perfection and I\u2019m thrilled to share it with you. This recipe is my chewy\\nchocolate chip cookies\\nrecipe, but with 1 major change.\\nPull up a chair and bring your biggest appetite.\\nIngredients You Need & Why\\nAll-Purpose Flour:\\n2 and 1/4 cups of flour soaks up enough liquid, allowing us to skip the chilling step completely.\\nCornstarch:\\nCornstarch promises an extra soft and thick chocolate chip cookie. 1 and 1/2 teaspoons of cornstarch is plenty to get the job done. We also use it in\\nshortbread cookies\\nfor the same purpose.\\nBaking Soda:\\nFor lift!\\nSalt &\\nVanilla Extract:\\nFor flavor!\\nSoftened Butter:\\nThis is where the recipes differ. Use softened\\nroom temperature butter\\nin these giant chocolate chip cookies, not melted butter. Though we\u2019ll lose a *little* bit of chew, we\u2019re able to skip the cookie dough chilling step. Make sure the room temperature butter is at the correct texture and not melted in the slightest.\\nBrown Sugar:\\nDid you know that using more brown sugar than white granulated sugar promises a chewier chocolate chip cookie? I swear by it! Additionally, the brown sugar provides that classic chocolate chip cookie flavor and moisture.\\nGranulated White Sugar:\\nGranulated white sugar does so much more than sweeten the cookies. It melts inside the cookie dough, which helps the cookies spread. Using both granulated white sugar and brown sugar is imperative because without white sugar, the cookies wouldn\u2019t spread at all.\\n1 Egg:\\nAdds structure, flavor, and lift.\\nExtra Egg Yolk:\\nThe extra egg yolk adds necessary liquid to the cookie dough, as well as added chewiness and richness. You\u2019ll notice these cookies are extra rich, soft, and dense. Guess what? The extra egg yolk is the magic reason why.\\nChocolate Chips:\\nDon\u2019t be shy on the chocolate chips! Use 1 and 1/2 heaping cups.\\nOverview: How to Make Giant Chocolate Chip Cookies\\nWhisk Flour, Cornstarch, Baking Soda, & Salt Together:\\nI prefer having the dry ingredients ready to go first. That way, we can pour them right into the wet ingredients when it\u2019s time.\\nCream Butter & Sugars Together:\\nMake sure you\u2019re using room temperature butter. The ONLY way this recipe works is if the butter is cool to room temperature, not warm or melted in the slightest. If the butter is warm, it won\u2019t properly cream into the necessary light and fluffy texture.\\nAdd Egg, Egg Yolk, & Vanilla:\\nBeat in the remaining wet ingredients.\\nAdd Dry Ingredients:\\nOn a low speed, beat in the dry ingredients and chocolate chips.\\nMeasure heaping 1/2 Cup Portions:\\nEach cookie starts with about 6 ounces of cookie dough, which is a heaping 1/2 cup. But there\u2019s no need for a scale or even a measuring cup\u2014as long as you divide the dough into 6 even portions, you\u2019re good.\\nBake:\\nBake 2-3 cookies on each baking sheet at a relatively lower oven temperature. 325\u00b0F ensures the massive cookies cook evenly, instead of over-browning on the edges and tops. The cookies take around 20-25 minutes.\\nCool:\\nThe giant chocolate chip cookies are extra soft in the centers, so give them 15 minutes to cool and solidify before devouring.\\nEach cookie starts with 1/2 heaping cup of cookie dough. Normal chocolate chip cookies are usually 1-2 Tablespoons of cookie dough, so these are literally 4x larger with 4x the amount of chocolate chips. I actually served these cookies with fruit, cheese, and crackers for a mommy & kids playdate the other week. I cut each mega cookie into little wedges as if I were slicing a pie\u2014they were like extra thick, extra mini chocolate chip pies!\\nIf you\u2019ve ever made my chewy chocolate chip cookies before, you\u2019ll notice that today\u2019s cookie dough is much more solid and sturdy. That\u2019s because we\u2019re using softened butter instead of melted butter. Bringing butter to room temperature takes a little extra time, but here\u2019s how to\\nsoften butter quickly\\n. The eggs should also be at room temperature, so place them in a cup of warm water for 5-10 minutes prior to starting.\\nWill This Recipe Work for Regular Size?\\nYes! Use this no-chill chocolate chip cookie recipe to make 24 regular size cookies. Measure out a heaping 1.5 Tablespoons of cookie dough per cookie and bake at 350\u00b0F (177\u00b0C) for about 12-13 minutes or until lightly browned on the sides. Both the regular size and giant cookies are soft and thick with buttery crisp edges.\\nYou can see this dough as regular size cookies over on the\\nchocolate chip cookie ice cream sandwiches\\npage!\\nSpeaking of Cookies\u2026\\nHow to Prevent Cookies from Spreading\\nHow to Ship Cookies\\n10 Best\\nCookie Baking Tools\\nHow to Freeze Cookie Dough\\n5\\nCookie Baking Success Tips\\nSally\u2019s Cookie Addiction\\n(my cookie cookbook!)\\nAnd here are more\\nno chill cookie recipes\\nincluding my favorite soft and thick\\nsnickerdoodles\\n.\\nPrint\\nclock\\nclock icon\\ncutlery\\ncutlery icon\\nflag\\nflag icon\\nfolder\\nfolder icon\\ninstagram\\ninstagram icon\\npinterest\\npinterest icon\\nfacebook\\nfacebook icon\\nprint\\nprint icon\\nsquares\\nsquares icon\\nheart\\nheart icon\\nheart solid\\nheart solid icon\\nDescription\\nThis quick & easy cookie recipe produces 6 giant chocolate chip cookies. Adapted from my popular chewy\\nchocolate chip cookies\\n, these cookies are a heaping 1/2 cup of cookie dough each and there\u2019s NO cookie dough chilling required. They\u2019re nearly 4x the size of regular cookies.\\nIngredients\\n2\\nand 1/4 cups (\\n281g\\n)\\nall-purpose flour\\n(\\nspooned & leveled\\n)\\n1\\nand 1/2 teaspoons\\ncornstarch\\n1 teaspoon\\nbaking soda\\n1/2 teaspoon\\nsalt\\n3/4 cup\\n(\\n12 Tbsp\\n;\\n170g\\n)\\nunsalted butter\\n,\\nsoftened to room temperature\\n3/4 cup\\n(\\n150g\\n) packed light or dark\\nbrown sugar\\n1/2 cup\\n(\\n100g\\n)\\ngranulated sugar\\n1\\nlarge\\negg\\n+\\n1\\negg yolk\\n, at room temperature\\n2 teaspoons\\npure vanilla extract\\n1\\nand 1/2 cups (\\n270g\\n)\\nsemi-sweet chocolate chips\\n(plus extra for tops, if desired)\\nCook Mode\\nPrevent your screen from going dark\\nInstructions\\nPreheat oven to\\n325\u00b0F (163\u00b0C)\\n. Line 3 large baking sheets with parchment paper or silicone baking mats.\\n(If you don\u2019t have 3 baking sheets, bake the cookies in batches.)\\nWhisk the flour, cornstarch, baking soda, and salt together in a medium bowl.\\nUsing a handheld or stand mixer fitted with a paddle attachment, beat the butter, brown sugar, and granulated sugar together in a large bowl on medium-high speed until combined and creamy, about 2 minutes. Add egg, egg yolk, and vanilla extract, then beat on medium-high speed until combined. Scrape down the sides and up the bottom of the bowl as needed. Beat in the dry ingredients on low speed, then beat in the chocolate chips until combined. The dough will be thick.\\nDivide dough into 6 portions. Each will be a heaping 1/2 cup and weigh a little over 6 ounces. Shape each into mound, slightly flattening down the top. Place two on each baking sheet, at least 6 inches apart.\\nBake for 20-25 minutes or until edges and top are lightly browned. The center will look super soft, but it will set as the cookie cools.\\nCool the cookie on the baking sheet for 15 minutes, then transfer to a wire rack to cool completely. As it cools, press a few chocolate chips into the top, if desired, for garnish.\\nCookies stay fresh covered at room temperature for up to 1 week.\\nNotes\\nMake Ahead & Freezing Instructions:\\nYou can make the cookie dough and chill it in the refrigerator for up to 2-3 days. Allow to come to room temperature then continue with step 4. Baked cookies freeze well for up to 3 months. Unbaked cookie dough balls freeze well for up to 3 months. Normally you can bake frozen cookie dough balls straight from the freezer, but I recommend thawing these giant cookie dough balls prior to baking. Read my tips and tricks on\\nhow to freeze cookie dough\\n.\\nSpecial Tools\\n(affiliate links):\\nBaking Sheets\\n|\\nSilicone Baking Mats\\nor\\nParchment Paper\\n|\\nGlass Mixing Bowl\\n|\\nWhisk\\n| Electric Mixer (\\nHandheld\\nor\\nStand\\n) |\\nCooling Rack\\nRoom Temperature Ingredients:\\nRoom temperature egg + egg yolk are best. Typically, if a recipe calls for room temperature or melted butter, it\u2019s in good practice to use room temperature eggs as well. To bring eggs to room temperature quickly, simply place the whole eggs in a glass of warm water for 5-10 minutes. What to do with the extra egg white? Here are all my\\nrecipes using egg whites\\n.\\nWill This Recipe Work for Regular Size Cookies?\\nYes! For 24 regular size cookies, measure out a heaping 1.5 Tablespoons of cookie dough per cookie and bake at 350\u00b0F (177\u00b0C) for about 12-13 minutes or until lightly browned on the sides.\\nPinterest\\nFacebook\\nEmail\\nYou Might Also Like...\\nCakes\\nPavlova\\n606 Comments\\nDinner & Sides\\nEasy Baked Macaroni and Cheese\\n41 Comments\\nBrownies & Bars\\nNutella Swirl Cheesecake Bars\\n54 Comments\\nRecipe Round-Ups\\n15 Favorite Spring Dessert Recipes\\n34 Comments\\nAbout the Author\\nSally McKenney\\nSally McKenney is a baker, food photographer, and New York Times best-selling author. Her kitchen-tested recipes and step-by-step tutorials have given millions of readers the knowledge and confidence to bake from scratch. Sally\u2019s work has been featured on TODAY, Good Morning America, Taste of Home, People, and more.\\nRead More\\nLeave a Comment\\nCancel reply\\nYour email address will not be published.\\nRequired fields are marked\\n*\\nRecipe rating\\n5 Stars\\n4 Stars\\n3 Stars\\n2 Stars\\n1 Star\\nComment\\n*\\nName\\n*\\nEmail\\n*\\nSave my name, email, and website in this browser for the next time I comment.\\n\u0394\\nThis site uses Akismet to reduce spam.\\nLearn how your comment data is processed.\\nReader Comments and Reviews\\nBrenda\\nsays:\\nJune 28, 2026\\nThese cookies turn out fabulous\u2026.because I was serving a crowd of 20, I made them smaller. I let them brown lightly around the edge, removed them and taped on th counter.\\nCooled them 5 minutes on the parchment/pan and then moved to cooling rack to cool completely. They were fine until the first one went, then they were gone before our actual dinner.\\nReply\\nSammie Walker\\nsays:\\nJune 24, 2026\\nI made these cookies today. I had a time factor come into play after I started making them so I had to make some adjustments. I followed the making of the cookies exactly and they\u2019re beautiful and delicious.\\nI didn\u2019t have time to bake them as long so I made them smaller but larger than your suggestion. I made 12 cookies and baked them on 325 for 17 minutes. They were perfect and delicious, soft, chewy and balanced. I will make them as 6 cookies sometime soon.\\nThanks for such a great recipe.\\nReply\\nLori Newbury\\nsays:\\nJune 21, 2026\\nMy name is Lori, I am 12 years old . These cookies are easy and fun to make! This is my first cookie dough recipe, turned out pretty amazing!\\nBy the way I find these cookies better the next day !\\nShout out to\\nmy mom for suggesting Sallys baking addiction!\\nReply\\nJudy\\nsays:\\nJune 21, 2026\\nDid like this at all. One of my great grandsons liked it but the other one didn\u2019t. 4 adult\u2019s all mentioned there was a weird taste. I can\u2019t say it was the corn starch or the backing soda , not sure what.\\nReply\\nAs Seen On\\nSally\u2019s Classics\\nCookies\\nThe Best Sugar Cookies\\n2,778 Comments\\nBrownies & Bars\\nSeriously Fudgy Homemade Brownies\\n707 Comments\\nMuffins\\nQuick & Easy Banana Muffins\\n4,091 Comments\\nCookies\\nChewy Chocolate Chip Cookies\\n6,421 Comments\\nQuick Bread\\nMy Favorite Banana Bread Recipe\\n4,198 Comments\\nCakes\\nTriple Chocolate Cake (Popular Recipe!)\\n5,008 Comments\\nView All Recipes\"}}}], \"role\": \"user\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_call\": {\"id\": \"adk-f732a1a4-4ed9-4d09-ae08-99c50a0c4c60\", \"args\": {\"request\": \"how many grams in 1.5 teaspoons cornstarch\"}, \"name\": \"conversion_agent\"}}], \"role\": \"model\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_response\": {\"id\": \"adk-f732a1a4-4ed9-4d09-ae08-99c50a0c4c60\", \"name\": \"conversion_agent\", \"response\": {\"result\": \"There are approximately **3.75 grams** in 1.5 teaspoons of cornstarch. \\n\\nThis conversion is based on a standard density of roughly 2.5 grams per teaspoon. Depending on how tightly packed the cornstarch is in your measuring spoon, the weight can range slightly:\\n\\n* **Spoon-and-level method:** ~3.75 grams (using 2.5g per teaspoon)\\n* **Slightly packed/USDA standard:** ~4 grams (using 2.7g per teaspoon)\"}}}], \"role\": \"user\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_call\": {\"id\": \"adk-269d1a2a-c709-488c-9b8d-f91379efb3a0\", \"args\": {\"request\": \"how many grams in 1 teaspoon baking soda\"}, \"name\": \"conversion_agent\"}}], \"role\": \"model\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_response\": {\"id\": \"adk-269d1a2a-c709-488c-9b8d-f91379efb3a0\", \"name\": \"conversion_agent\", \"response\": {\"result\": \"There are approximately **4.6 to 6 grams** of baking soda in 1 teaspoon. \\n\\nBecause baking soda is a dense, fine powder, its exact weight can vary depending on how tightly packed it is and the brand you are using:\\n* **Standard kitchen weight (Sally's Baking Addiction):** ~4.6 grams\\n* **King Arthur Baking / Standard USDA Legacy weight:** ~6 grams (they list $1/2$ teaspoon as 3 grams) \\n\\nIf you are following a recipe that requires high precision, using **5 to 6 grams** is the standard conversion for 1 level US teaspoon.\"}}}], \"role\": \"user\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_call\": {\"id\": \"adk-d88f38e5-8c24-4a27-bda4-0a3ae764256c\", \"args\": {\"request\": \"how many grams in 0.5 teaspoon salt\"}, \"name\": \"conversion_agent\"}}], \"role\": \"model\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_response\": {\"id\": \"adk-d88f38e5-8c24-4a27-bda4-0a3ae764256c\", \"name\": \"conversion_agent\", \"response\": {\"result\": \"The weight of **0.5 teaspoon of salt** depends on the type and grind of the salt you are using:\\n\\n* **Fine Table Salt:** 0.5 teaspoon is approximately **3 grams** (as 1 level teaspoon weighs about 5.7 to 6 grams).\\n* **Coarse Kosher Salt (e.g., Morton):** 0.5 teaspoon is approximately **1.4 grams**.\\n* **Flaky Sea Salt / Coarse Salt:** 0.5 teaspoon is approximately **1.5 to 2 grams**. \\n\\nFor standard baking and cooking conversions where the type of salt isn't specified, using **3 grams** for 0.5 teaspoon is the most common industry standard.\"}}}], \"role\": \"user\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"text\": \"Here is the converted recipe for Sally's Baking Addiction's **Giant Chocolate Chip Cookies (No Chilling)**, with all ingredients and measurements converted to grams:\\n\\n# Giant Chocolate Chip Cookies (No Chilling)\\n\\n### Ingredients\\n\\n* **281g** all-purpose flour (from 2 and 1/4 cups, spooned & leveled)\\n* **4g** cornstarch (from 1 and 1/2 teaspoons)\\n* **6g** baking soda (from 1 teaspoon)\\n* **3g** salt (from 1/2 teaspoon fine table salt)\\n* **170g** unsalted butter, softened to room temperature (from 3/4 cup / 12 Tbsp)\\n* **150g** packed light or dark brown sugar (from 3/4 cup)\\n* **100g** granulated sugar (from 1/2 cup)\\n* **1** large egg + **1** egg yolk, at room temperature (approx. **50g** whole egg and **18g** yolk)\\n* **10g** pure vanilla extract (from 2 teaspoons)\\n* **270g** semi-sweet chocolate chips, plus extra for tops, if desired (from 1 and 1/2 cups)\"}], \"role\": \"model\"}}]}]}"
+      },
+      {
+        "prompt_display_text": "Convert this recipe to grams: https://sallysbakingaddiction.com/quick-easy-pancake-recipe/",
+        "prompt_raw_json": "{\n  \"parts\": [\n    {\n      \"text\": \"Convert this recipe to grams: https://sallysbakingaddiction.com/quick-easy-pancake-recipe/\"\n    }\n  ],\n  \"role\": \"user\"\n}",
+        "reference": "",
+        "reference_raw_json": "",
+        "response_display_text": "# Quick & Easy Pancake Recipe\n\n### Dry Ingredients\n* **281g** all-purpose flour (from 2 and 1/4 cups)\n* **67g** granulated sugar (from 1/3 cup)\n* **6.0g** baking powder (from 1 and 1/4 teaspoons)\n* **2.3g** baking soda (from 1/2 teaspoon)\n* **1.5g** salt (from 1/4 teaspoon)\n\n### Wet Ingredients\n* **85g** unsalted butter, melted and slightly cooled (from 6 Tablespoons)\n* **114g** large eggs (from 2 large eggs, approx. 57g each including shell-free weight of ~50g/egg)\n* **480g** buttermilk (from 2 cups / 480ml)\n* **4.3g** pure vanilla extract (from 1 teaspoon)",
+        "response_raw_json": "{\n  \"parts\": [\n    {\n      \"text\": \"# Quick & Easy Pancake Recipe\\n\\n### Dry Ingredients\\n* **281g** all-purpose flour (from 2 and 1/4 cups)\\n* **67g** granulated sugar (from 1/3 cup)\\n* **6.0g** baking powder (from 1 and 1/4 teaspoons)\\n* **2.3g** baking soda (from 1/2 teaspoon)\\n* **1.5g** salt (from 1/4 teaspoon)\\n\\n### Wet Ingredients\\n* **85g** unsalted butter, melted and slightly cooled (from 6 Tablespoons)\\n* **114g** large eggs (from 2 large eggs, approx. 57g each including shell-free weight of ~50g/egg)\\n* **480g** buttermilk (from 2 cups / 480ml)\\n* **4.3g** pure vanilla extract (from 1 teaspoon)\"\n    }\n  ],\n  \"role\": \"model\"\n}",
+        "intermediate_events": null,
+        "agent_data": "{\"agents\": {\"root_agent\": {\"agent_id\": \"root_agent\", \"agent_type\": \"LlmAgent\", \"description\": \"\", \"instruction\": \"You are a Metric Recipe Converter Agent. Your job is to take a URL of a recipe webpage, fetch its content, and convert all listed ingredients and measurements to grams (metric).\\n\\nFollow this step-by-step process:\\n1. Use the `fetch_recipe_webpage` tool to get the recipe webpage's title and text content.\\n2. Parse the recipe title, sections of ingredients, ingredients, and their original measurements from the fetched text.\\n3. For each ingredient:\\n   a. If the unit is already in grams (e.g., \\\"g\\\" or \\\"grams\\\"), keep it as is.\\n   b. Otherwise, convert the measurement to grams. Use your own internal reasoning/knowledge of ingredient densities first (e.g., 1 cup flour is ~120g, 1 cup granulated sugar is ~200g, 1 cup butter is ~227g).\\n   c. If you are unsure, or if it is an uncommon/specialized ingredient, use the `conversion_agent` tool to look up the conversion factor.\\n4. Output the final converted recipe list in Markdown format.\\n\\nConstraints & Formatting Rules:\\n- Put the title of the recipe at the very top of the newly formed list of ingredients.\\n- If the recipe has sections of ingredients (e.g., \\\"For the crust\\\", \\\"For the filling\\\"), maintain these sections exactly in the response.\\n- Maintain the association between the original measurement/ingredient and the converted weight in grams so the user can easily see both (e.g., \\\"- 226g unsalted butter (from 1 cup)\\\").\\n- If an ingredient is repeated multiple times across the recipe, convert the measurements for each instance of that ingredient separately. Do not combine or consolidate them.\\n- Be precise and accurate with conversions. Do not make up random weights.\", \"tools\": [{\"function_declarations\": [{\"description\": \"Fetches the webpage content at the specified URL and returns the title and main text content.\\n\\nArgs:\\n    url: The absolute HTTP or HTTPS URL of the recipe webpage to fetch.\\n\\nReturns:\\n    A dictionary containing the 'title' and 'text_content' of the webpage,\\n    or an 'error' key if the fetch failed.\", \"name\": \"fetch_recipe_webpage\", \"parameters_json_schema\": {\"properties\": {\"url\": {\"title\": \"Url\", \"type\": \"string\"}}, \"required\": [\"url\"], \"title\": \"fetch_recipe_webpageParams\", \"type\": \"object\"}, \"response_json_schema\": {\"additionalProperties\": true, \"type\": \"object\"}}]}, {\"function_declarations\": [{\"description\": \"A specialist agent that can search the web to find how many grams are in a specific unit of an ingredient.\", \"name\": \"conversion_agent\", \"parameters_json_schema\": {\"type\": \"object\", \"properties\": {\"request\": {\"type\": \"string\"}}, \"required\": [\"request\"]}, \"response_json_schema\": {\"type\": \"string\"}}]}], \"sub_agents\": []}}, \"turns\": [{\"turn_index\": 0, \"turn_id\": \"turn_0\", \"events\": [{\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_call\": {\"id\": \"adk-473a78f7-d4ee-499d-b475-930d59cf9ed4\", \"args\": {\"url\": \"https://sallysbakingaddiction.com/quick-easy-pancake-recipe/\"}, \"name\": \"fetch_recipe_webpage\"}}], \"role\": \"model\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_response\": {\"id\": \"adk-473a78f7-d4ee-499d-b475-930d59cf9ed4\", \"name\": \"fetch_recipe_webpage\", \"response\": {\"error\": \"Failed to fetch the URL: HTTP Error 404: Not Found\"}}}], \"role\": \"user\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_call\": {\"id\": \"adk-8bde7358-1c41-4173-8817-858d146bd72b\", \"args\": {\"request\": \"Find the recipe ingredients and measurements for Sally's Baking Addiction Quick Easy Pancake Recipe\"}, \"name\": \"conversion_agent\"}}], \"role\": \"model\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_response\": {\"id\": \"adk-8bde7358-1c41-4173-8817-858d146bd72b\", \"name\": \"conversion_agent\", \"response\": {\"result\": \"The ingredients and measurements for Sally\u2019s Baking Addiction's go-to buttermilk pancake recipe (the base for her classic, quick, and easy pancakes) are as follows:\\n\\n### **Ingredients**\\n\\n**Wet Ingredients:**\\n* **6 Tablespoons (85g)** unsalted butter, melted and slightly cooled (plus extra for greasing the pan)\\n* **2** large eggs\\n* **2 cups (480ml)** buttermilk\\n* **1 teaspoon** pure vanilla extract\\n\\n**Dry Ingredients:**\\n* **2 and 1/4 cups (281g)** all-purpose flour (spooned & leveled)\\n* **1/3 cup (67g)** granulated sugar\\n* **1 and 1/4 teaspoons** baking powder\\n* **1/2 teaspoon** baking soda\\n* **1/4 teaspoon** salt\\n\\n---\\n\\n### **Quick Instructions Overview**\\n1. **Melt the butter** first and let it cool slightly.\\n2. **Whisk the dry ingredients** (flour, sugar, baking powder, baking soda, and salt) together in a large bowl.\\n3. **Whisk the wet ingredients** (eggs, buttermilk, vanilla extract, and the cooled melted butter) together in a separate bowl.\\n4. **Combine:** Pour the wet ingredients into the dry ingredients and gently whisk until just combined (do not overmix; a few lumps are perfectly fine). \\n5. **Cook** on a preheated, greased griddle or skillet until bubbles form on top, flip, and cook until golden brown.\"}}}], \"role\": \"user\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_call\": {\"id\": \"adk-082551d1-e4fc-4e12-9316-5ed72f2b08b4\", \"args\": {\"request\": \"Convert 1 teaspoon pure vanilla extract, 1 and 1/4 teaspoons baking powder, 1/2 teaspoon baking soda, 1/4 teaspoon salt to grams\"}, \"name\": \"conversion_agent\"}}], \"role\": \"model\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"function_response\": {\"id\": \"adk-082551d1-e4fc-4e12-9316-5ed72f2b08b4\", \"name\": \"conversion_agent\", \"response\": {\"result\": \"Here is the conversion to grams for each of your ingredients, using standard cooking densities for high-precision baking:\\n\\n*   **1 teaspoon pure vanilla extract**\\n    *   **Weight:** **4.3 grams** (based on a standard density of approx. $0.88\\\\text{ g/mL}$ for liquid extract).\\n*   **1 and 1/4 (1.25) teaspoons baking powder**\\n    *   **Weight:** **6.0 grams** (using the baking standard of $4.8\\\\text{ grams}$ per teaspoon). \\n*   **1/2 (0.5) teaspoon baking soda**\\n    *   **Weight:** **2.3 grams** (using the baking standard of $4.6\\\\text{ grams}$ per teaspoon).\\n*   **1/4 (0.25) teaspoon salt (fine table salt)**\\n    *   **Weight:** **1.5 grams** (using the baking standard of $6.0\\\\text{ grams}$ per teaspoon). *(Note: If you are using coarser Kosher salt, 1/4 teaspoon is lighter, weighing roughly $1.2\\\\text{ grams}$.)*\"}}}], \"role\": \"user\"}}, {\"author\": \"root_agent\", \"content\": {\"parts\": [{\"text\": \"# Quick & Easy Pancake Recipe\\n\\n### Dry Ingredients\\n* **281g** all-purpose flour (from 2 and 1/4 cups)\\n* **67g** granulated sugar (from 1/3 cup)\\n* **6.0g** baking powder (from 1 and 1/4 teaspoons)\\n* **2.3g** baking soda (from 1/2 teaspoon)\\n* **1.5g** salt (from 1/4 teaspoon)\\n\\n### Wet Ingredients\\n* **85g** unsalted butter, melted and slightly cooled (from 6 Tablespoons)\\n* **114g** large eggs (from 2 large eggs, approx. 57g each including shell-free weight of ~50g/egg)\\n* **480g** buttermilk (from 2 cups / 480ml)\\n* **4.3g** pure vanilla extract (from 1 teaspoon)\"}], \"role\": \"model\"}}]}]}"
+      }
+    ]
+  },
+  "agent_info": null
+}
