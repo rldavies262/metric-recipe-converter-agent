@@ -29,6 +29,7 @@ from google.adk.plugins.base_plugin import BasePlugin
 from google.adk.tools import google_search, AgentTool, ToolContext
 from google.adk.tools.preload_memory_tool import PreloadMemoryTool
 from google.genai import types
+from pydantic import BaseModel, Field, ValidationError
 
 from app.tools import fetch_recipe_webpage
 
@@ -166,6 +167,41 @@ async def after_root_agent_callback(callback_context: CallbackContext) -> None:
     return None
 
 
+# Schemas for confirm_ingredient_conversion tool input/output validation
+class ConfirmConversionInput(BaseModel):
+    """Schema for validating input to confirm_ingredient_conversion."""
+
+    ingredient_name: str = Field(
+        description="The name of the ingredient being converted."
+    )
+    suggested_grams: float = Field(description="The proposed weight in grams.")
+    alternative_options: list[str] = Field(
+        description="A list of possible matching ingredient names or alternative densities."
+    )
+
+
+class ConfirmConversionOutput(BaseModel):
+    """Schema for validating output of confirm_ingredient_conversion."""
+
+    status: str = Field(
+        description="The status of the confirmation, either 'confirmed', 'rejected', or 'error'."
+    )
+    confirmed_grams: float | None = Field(
+        default=None, description="The confirmed grams if approved by the user."
+    )
+    message: str = Field(
+        description="A description of the user response or validation error."
+    )
+    error: str | None = Field(
+        default=None,
+        description="Detailed description of any validation/execution error.",
+    )
+    recovery_instructions: str | None = Field(
+        default=None,
+        description="Explicit guidance instructs the LLM on how to recover from user rejection or error.",
+    )
+
+
 async def confirm_ingredient_conversion(
     ingredient_name: str,
     suggested_grams: float,
@@ -182,28 +218,55 @@ async def confirm_ingredient_conversion(
         suggested_grams: The proposed weight in grams.
         alternative_options: A list of possible matching ingredient names or alternative densities.
     """
-    options_str = ", ".join(alternative_options)
-    hint_message = (
-        f"Uncertainty about ingredient '{ingredient_name}'. "
-        f"Proposed conversion: {suggested_grams}g. "
-        f"Alternative matches/options: [{options_str}]. "
-        f"Do you approve this conversion? (Select Yes to confirm, No to reject/provide correction)"
-    )
+    # 1. Input Validation using Pydantic
+    try:
+        ConfirmConversionInput(
+            ingredient_name=ingredient_name,
+            suggested_grams=suggested_grams,
+            alternative_options=alternative_options,
+        )
+    except ValidationError as ve:
+        return ConfirmConversionOutput(
+            status="error",
+            message="Input Validation Failed.",
+            error=str(ve),
+            recovery_instructions="Verify and double-check parameter types: 'ingredient_name' must be a string, 'suggested_grams' a float, and 'alternative_options' a list of strings.",
+        ).model_dump()
 
-    # Request confirmation from the user (pauses execution and resumes on response)
-    confirmed = await tool_context.request_confirmation(hint=hint_message)
+    # 2. Pause run and request user confirmation
+    try:
+        options_str = ", ".join(alternative_options)
+        hint_message = (
+            f"Uncertainty about ingredient '{ingredient_name}'. "
+            f"Proposed conversion: {suggested_grams}g. "
+            f"Alternative matches/options: [{options_str}]. "
+            f"Do you approve this conversion? (Select Yes to confirm, No to reject/provide correction)"
+        )
 
-    if confirmed:
-        return {
-            "status": "confirmed",
-            "confirmed_grams": suggested_grams,
-            "message": "User confirmed the conversion.",
-        }
-    else:
-        return {
-            "status": "rejected",
-            "message": "User rejected the proposed conversion. Please find an alternative conversion or ask for input.",
-        }
+        # Halt and request user interaction
+        confirmed = await tool_context.request_confirmation(hint=hint_message)
+
+        if confirmed:
+            output = ConfirmConversionOutput(
+                status="confirmed",
+                confirmed_grams=suggested_grams,
+                message="User confirmed the conversion.",
+            )
+        else:
+            output = ConfirmConversionOutput(
+                status="rejected",
+                message="User rejected the proposed conversion.",
+                recovery_instructions="The user rejected this conversion density. Do NOT use this weight. Search for alternative ingredient variants/densities, or ask the user to provide the exact weight or measurement directly.",
+            )
+        return output.model_dump()
+
+    except Exception as e:
+        return ConfirmConversionOutput(
+            status="error",
+            message="Failed to request user confirmation.",
+            error=str(e),
+            recovery_instructions="The human confirmation service experienced an issue. Fall back to using safe default ingredient conversions and notify the user about the offline confirmation channel.",
+        ).model_dump()
 
 
 # Security Guardrail Plugin: Prevent Server-Side Request Forgery (SSRF) and protocol abuses
