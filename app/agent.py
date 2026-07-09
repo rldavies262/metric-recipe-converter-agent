@@ -15,6 +15,9 @@
 
 import os
 import google.auth
+import json
+import logging
+import re
 
 from google.adk.agents import Agent
 from google.adk.agents.callback_context import CallbackContext
@@ -35,8 +38,73 @@ os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
 os.environ["GOOGLE_CLOUD_LOCATION"] = "global"
 os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
 
+# Configure logger for structured observability
+obs_logger = logging.getLogger("recipe_converter_observability")
 
-# Strategic Model Routing: Use the lightweight gemini-1.5-flash for specialized lookup tasks
+
+def redact_pii(text: str) -> str:
+    """Redacts common Personally Identifiable Information (PII) from strings before storage/logging."""
+    if not text:
+        return text
+
+    # Redact email addresses
+    email_pattern = r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+"
+    text = re.sub(email_pattern, "[REDACTED_EMAIL]", text)
+
+    # Redact phone numbers
+    phone_pattern = r"\b(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"
+    text = re.sub(phone_pattern, "[REDACTED_PHONE]", text)
+
+    # Redact API keys / Secrets
+    auth_pattern = r"(?i)(?:key|token|password|secret|auth|credential|api_key|apikey)(?:\s*[:=]\s*)['\"][a-zA-Z0-9_\-\.\~]{10,}['\"]"
+    text = re.sub(auth_pattern, r"\1: '[REDACTED_SECRET]'", text)
+
+    return text
+
+
+# Observability Callbacks for Conversion Agent (Specialist)
+async def before_conversion_agent_callback(callback_context: CallbackContext) -> None:
+    """Logs the conversion agent's intent when starting to resolve an ingredient conversion."""
+    session_id = callback_context.session.id
+    user_message = ""
+    for event in reversed(callback_context.session.events):
+        if event.author in ("root_agent", "user"):
+            if event.content and event.content.parts:
+                user_message = "".join(p.text for p in event.content.parts if p.text)
+                break
+
+    intent_log = {
+        "event_type": "agent_intent",
+        "agent_name": "conversion_agent",
+        "session_id": session_id,
+        "intent_message": redact_pii(user_message),
+    }
+    obs_logger.info(json.dumps(intent_log))
+    return None
+
+
+async def after_conversion_agent_callback(callback_context: CallbackContext) -> None:
+    """Logs the conversion agent's actual outcome upon lookup completion."""
+    session_id = callback_context.session.id
+    outcome_message = ""
+    for event in reversed(callback_context.session.events):
+        if event.author == "conversion_agent":
+            if event.content and event.content.parts:
+                outcome_message = "".join(p.text for p in event.content.parts if p.text)
+                break
+
+    outcome_log = {
+        "event_type": "agent_outcome",
+        "agent_name": "conversion_agent",
+        "session_id": session_id,
+        "outcome_message": redact_pii(outcome_message),
+        "status": "success" if outcome_message else "no_response",
+    }
+    obs_logger.info(json.dumps(outcome_log))
+    return None
+
+
+# Strategic Model Routing: Use lightweight gemini-1.5-flash for specialized lookup tasks
 conversion_agent = Agent(
     name="conversion_agent",
     model=Gemini(
@@ -48,11 +116,52 @@ You must use the google_search tool to find the accurate density or weight of th
 Return a clear response with the conversion factor or the converted weight in grams.""",
     tools=[google_search],
     description="A specialist agent that can search the web to find how many grams are in a specific unit of an ingredient.",
+    before_agent_callback=before_conversion_agent_callback,
+    after_agent_callback=after_conversion_agent_callback,
 )
 
 
-async def generate_memories_callback(callback_context: CallbackContext) -> None:
-    """Asynchronously adds the current session's events to the Memory Bank."""
+# Observability Callbacks for Root Agent (Coordinator)
+async def before_root_agent_callback(callback_context: CallbackContext) -> None:
+    """Logs the root agent's intent when receiving a new user instruction."""
+    session_id = callback_context.session.id
+    user_message = ""
+    for event in reversed(callback_context.session.events):
+        if event.author == "user":
+            if event.content and event.content.parts:
+                user_message = "".join(p.text for p in event.content.parts if p.text)
+                break
+
+    intent_log = {
+        "event_type": "agent_intent",
+        "agent_name": "root_agent",
+        "session_id": session_id,
+        "intent_message": redact_pii(user_message),
+    }
+    obs_logger.info(json.dumps(intent_log))
+    return None
+
+
+async def after_root_agent_callback(callback_context: CallbackContext) -> None:
+    """Logs the root agent's overall conversion outcome and asynchronously persists events to the Memory Bank."""
+    session_id = callback_context.session.id
+    outcome_message = ""
+    for event in reversed(callback_context.session.events):
+        if event.author == "root_agent":
+            if event.content and event.content.parts:
+                outcome_message = "".join(p.text for p in event.content.parts if p.text)
+                break
+
+    outcome_log = {
+        "event_type": "agent_outcome",
+        "agent_name": "root_agent",
+        "session_id": session_id,
+        "outcome_message": redact_pii(outcome_message),
+        "status": "success" if outcome_message else "no_response",
+    }
+    obs_logger.info(json.dumps(outcome_log))
+
+    # Asynchronously update Memory Bank long-term knowledge
     await callback_context.add_session_to_memory()
     return None
 
@@ -145,7 +254,7 @@ class SecurityGuardrailPlugin(BasePlugin):
         return None
 
 
-# Strategic Model Routing: Use the powerful gemini-1.5-pro for root agent coordination, parsing, and formatting
+# Strategic Model Routing: Use powerful gemini-1.5-pro for root agent coordination, parsing, and formatting
 root_agent = Agent(
     name="root_agent",
     model=Gemini(
@@ -176,7 +285,8 @@ Constraints & Formatting Rules:
         PreloadMemoryTool(),
         confirm_ingredient_conversion,
     ],
-    after_agent_callback=generate_memories_callback,
+    before_agent_callback=before_root_agent_callback,
+    after_agent_callback=after_root_agent_callback,
 )
 
 # App configuration with Resumability (HITL), Security Guardrail Plugins, and History Compaction
